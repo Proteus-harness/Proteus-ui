@@ -5,6 +5,14 @@
 `gpui-fast` и `gpui-pre`. У каждого остаётся свой тип окна и свой обработчик
 ввода. Отдельный сервер, сеть, подмодули Git и общий `Cargo.lock` не нужны.
 
+## Внешние темы Desktop
+
+[BLACKPINK](themes/BLACKPINK.json) — тёмная тема с розовыми акцентами.
+Скопируйте файл в `~/.config/dev.proteus.native/themes/` (или в
+`$XDG_CONFIG_HOME/dev.proteus.native/themes/`, если задан `XDG_CONFIG_HOME`).
+Перезапустите Desktop и выберите **Настройки → Внешний вид → Тёмная палитра → BLACKPINK**.
+Внешние темы не входят в `kit/`. Сборка и `sync.py` для установки не нужны.
+
 ## Внести изменение
 
 Положите `Proteus-ui`, `Proteus-desktop` и `Proteus-android` рядом.
