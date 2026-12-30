@@ -26,6 +26,8 @@ python3 sync.py           # только сверить файлы и SOURCE.sha
 | Значок | `kit/icons/<имя>.svg` и имя в `kit/icons.rs` в порядке имён файлов. Используйте `currentColor`. |
 | Размеры, скругления, интервалы чата | `kit/control_metrics.rs`, `kit/spacing.rs` |
 | Карточки, поле ввода, строки настроек, меню, выделение | `kit/gpui/controls.rs` |
+| Строка связи, временное уведомление, системная запись, индикатор и таймер | `kit/gpui/feedback.rs` |
+| Подписи, время показа и порог таймера | `kit/feedback.rs` |
 | Скорость, кривая, смена направления, волна | `kit/motion.rs` |
 | Стрелки, спиннер, раскрытие, смена страницы | `kit/gpui/{mod,busy_indicator,reveal,transition}.rs` |
 | Затухание скролла и обрезанного текста | `kit/geometry.rs`, `kit/gpui/fades.rs` |
