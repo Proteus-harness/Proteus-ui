@@ -1,0 +1,285 @@
+//! Render primitives shared verbatim with the Android GPUI client. Only use
+//! the common GPUI surface; platform input and interaction stay with callers.
+use crate::primitives::control_metrics as metrics;
+use gpui_kit::{
+    Div, ElementId, FontWeight, Hsla, InteractiveElement, IntoElement, ParentElement, Pixels, Rems,
+    SharedString, Stateful, Styled, Window, div, px, relative, rems,
+};
+
+pub(crate) const OUTSIDE_CONTEXT_OPACITY: f32 = 0.65;
+
+pub(crate) fn user_surface(
+    id: ElementId,
+    background: Hsla,
+    ink: Hsla,
+    radius: gpui_kit::Pixels,
+) -> Stateful<Div> {
+    div()
+        .flex()
+        .flex_col()
+        .id(id)
+        .px_3()
+        .py_2()
+        .gap_1()
+        .rounded(radius)
+        .bg(background)
+        .text_color(ink)
+        .max_w(relative(0.85))
+}
+
+/// The recessed strip slides under the top edge of the editor.
+pub(crate) fn dock(background: Hsla, radius: gpui_kit::Pixels) -> Div {
+    div()
+        .mx_3()
+        .pb_2()
+        .mb_neg_2()
+        .border_1()
+        .border_color(gpui_kit::transparent_black())
+        .rounded(radius)
+        .rounded_b(px(0.))
+        .bg(background)
+}
+
+pub(crate) fn writing_surface(background: Hsla, radius: gpui_kit::Pixels) -> Div {
+    div()
+        .relative()
+        .border_1()
+        .border_color(gpui_kit::transparent_black())
+        .rounded(radius)
+        .bg(background)
+}
+
+pub(crate) fn tool_count(count: usize, reasoning: usize) -> String {
+    if reasoning == 0 {
+        format!("Tools · {count}")
+    } else {
+        format!("Tools · {count}   Reasoning · {reasoning}")
+    }
+}
+
+// Geometry uses GPUI's rem scale (16 logical pixels at 100%). Touch targets
+// may be taller than the surface painted inside them.
+pub(crate) const BAR_HEIGHT: f32 = 38.;
+pub(crate) const SURFACE_INSET_Y: f32 = 4.;
+
+pub(crate) fn tab_surface(radius: gpui_kit::Pixels) -> Div {
+    let inset = gpui_kit::rems(SURFACE_INSET_Y / 16.);
+    div()
+        .absolute()
+        .top(inset)
+        .bottom(inset)
+        .left(gpui_kit::rems(2. / 16.))
+        .right(gpui_kit::rems(2. / 16.))
+        .rounded(radius)
+}
+
+pub(crate) fn section() -> Div {
+    div().flex().flex_col().gap_1p5()
+}
+
+pub(crate) fn card(radius: gpui_kit::Pixels) -> Div {
+    div()
+        .flex()
+        .flex_col()
+        .border_1()
+        .border_color(gpui_kit::transparent_black())
+        .rounded(radius)
+        .overflow_hidden()
+}
+
+pub(crate) fn setting_row() -> Div {
+    div().flex().min_w_0().px_4()
+}
+
+pub(crate) fn activity_strip() -> Div {
+    div()
+        .flex()
+        .flex_row()
+        .items_center()
+        .w_full()
+        .min_w_0()
+        .flex_wrap()
+        .gap_1()
+        .px_2()
+        .py_1()
+}
+
+pub(crate) fn input_body() -> Div {
+    div().flex().flex_col().w_full().gap_1().p_2()
+}
+
+pub(crate) fn dock_color(background: Hsla, field: Hsla) -> Hsla {
+    background.blend(field.opacity(1. / 3.))
+}
+
+pub(super) fn scaled(value: f32) -> Rems {
+    rems(value / 16.)
+}
+
+fn horizontal() -> Div {
+    div().flex().flex_row().items_center()
+}
+
+/// The common horizontal SettingsRow. Touch hosts put their extra height in
+/// the controls' hit slots instead of adding padding to those slots again.
+pub(crate) fn setting_line() -> Div {
+    setting_row()
+        .flex_row()
+        .min_h(scaled(metrics::SETTING_HEIGHT))
+        .py(scaled(metrics::SETTING_PAD_Y))
+        .gap_x_2()
+        .items_center()
+}
+
+pub(crate) fn setting_title() -> Div {
+    horizontal()
+        .min_w_0()
+        .gap_2()
+        .text_sm()
+        .line_height(scaled(metrics::CAPTION_LINE))
+}
+
+pub(crate) fn item_controls() -> Div {
+    horizontal().flex_wrap().gap_2().justify_end()
+}
+
+pub(crate) fn package_icon(icon: impl IntoElement) -> Div {
+    horizontal()
+        .size(scaled(36.))
+        .flex_none()
+        .justify_center()
+        .child(icon)
+}
+
+/// An extension or widget: one icon column spanning the name and optional tags.
+pub(crate) fn package_heading(
+    icon: impl IntoElement,
+    title: impl IntoElement,
+    tags: Option<Div>,
+) -> Div {
+    horizontal().flex_1().min_w_0().gap_3().child(icon).child(
+        div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_w_0()
+            .gap_1()
+            .child(
+                horizontal()
+                    .min_w_0()
+                    .text_sm()
+                    .font_weight(FontWeight::MEDIUM)
+                    .child(title),
+            )
+            .children(tags),
+    )
+}
+
+pub(crate) fn selector_border(ink: Hsla) -> Hsla {
+    ink.opacity(0.14)
+}
+
+/// Apply after the generic faded-label minimum. Desktop retains its native
+/// Button (including keyboard, focus and clipping); mobile supplies a Div.
+pub(crate) fn selector_face<T: Styled>(face: T, radius: Pixels) -> T {
+    face.min_w_0()
+        .max_w_full()
+        .h(scaled(metrics::FACE_HEIGHT))
+        .min_h(scaled(metrics::FACE_HEIGHT))
+        .px(scaled(metrics::FACE_PAD_X))
+        .gap(scaled(metrics::CARET_GAP))
+        .text_sm()
+        .rounded(radius)
+        .border_1()
+}
+
+/// Intrinsic width of the custom content, before panel and item padding.
+pub(crate) fn menu_option_width(label: SharedString, window: &Window) -> Pixels {
+    let rem = window.rem_size();
+    let run = window.text_style().to_run(label.len());
+    window
+        .text_system()
+        .shape_line(label, scaled(14.).to_pixels(rem), &[run], None)
+        .width()
+        .ceil()
+        + scaled(metrics::CHECK + metrics::CHECK_GAP).to_pixels(rem)
+}
+
+/// Keep the check slot even when empty. Only the committed surface extends
+/// through the native row padding; neither caption nor touch hitbox does.
+pub(crate) fn menu_option(
+    caption: impl IntoElement,
+    check: Option<impl IntoElement>,
+    radius: Pixels,
+    selected_fill: Hsla,
+) -> Div {
+    let mut row = horizontal()
+        .relative()
+        .gap(scaled(metrics::CHECK_GAP))
+        .min_w_0()
+        .flex_grow(1.)
+        .text_sm()
+        .min_h(scaled(metrics::OPTION_HEIGHT));
+    if check.is_some() {
+        row = row.child(
+            div()
+                .absolute()
+                .left(scaled(-metrics::OPTION_PAD_X))
+                .right(scaled(-metrics::OPTION_PAD_X))
+                .top_0()
+                .bottom_0()
+                .rounded(radius)
+                .bg(selected_fill),
+        );
+    }
+    row.child(div().flex_1().min_w_0().child(caption)).child(
+        div()
+            .flex_none()
+            .size(scaled(metrics::CHECK))
+            .children(check),
+    )
+}
+
+/// Keep the track stationary when the number gains a digit. The caller
+/// supplies the platform's tabular numeral feature and the interactive track.
+pub(crate) fn settings_slider(
+    track: impl IntoElement,
+    readout: impl IntoElement,
+    reservation: impl IntoElement,
+) -> Div {
+    horizontal()
+        .w(scaled(metrics::SLIDER_WIDTH))
+        .min_w_0()
+        .max_w_full()
+        .gap_3()
+        .child(div().flex_1().min_w_0().child(track))
+        .child(
+            div()
+                .relative()
+                .flex_none()
+                .text_sm()
+                .text_right()
+                .child(div().invisible().child(reservation))
+                .child(div().absolute().right_0().top_0().child(readout)),
+        )
+}
+
+/// Mark the committed choice without changing hover or keyboard focus.
+pub(crate) fn choice_fill(accent: Hsla) -> Hsla {
+    accent.opacity(0.22)
+}
+
+/// Keep the border in layout even when transparent. The host decides which
+/// side has space, where to clip scrolling content and who owns focus.
+pub(crate) fn popup<T: Styled>(surface: T, background: Hsla, edge: Hsla, radius: Pixels) -> T {
+    surface
+        .bg(background)
+        .border_1()
+        .border_color(edge)
+        .rounded(radius)
+}
+
+/// Anchored popups never slide or resize as they appear, even in full motion.
+pub(crate) fn popup_fade<T: Styled>(surface: T, opacity: f32) -> T {
+    surface.opacity(opacity)
+}
